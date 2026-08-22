@@ -1,0 +1,783 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "source": "proxy",
+    "created_at": "2026-08-22T05:40:01.762004+00:00",
+    "model": "claude-3-x",
+    "upstream": "http://127.0.0.1:8787 (synthetic demo -- not a live capture)"
+  },
+  "turns": [
+    {
+      "index": 0,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "claude-3-x",
+      "tool_calls": [
+        {
+          "id": "t0",
+          "name": "Read",
+          "input": {
+            "file_path": "login.py"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "tool_use_id": "t0",
+          "content": "def login(email, password):\n    # TODO: validate email\n    return authenticate(email, password)\n",
+          "is_error": false
+        }
+      ],
+      "text": "",
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 412,
+        "output_tokens": 24
+      },
+      "latency_ms": 812,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    },
+    {
+      "index": 1,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t0",
+              "name": "Read",
+              "input": {
+                "file_path": "login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t0",
+              "content": "def login(email, password):\n    # TODO: validate email\n    return authenticate(email, password)\n"
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "claude-3-x",
+      "tool_calls": [
+        {
+          "id": "t1",
+          "name": "Bash",
+          "input": {
+            "command": "grep -n 'def login' login.py"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "tool_use_id": "t1",
+          "content": "1:def login(email, password):",
+          "is_error": false
+        }
+      ],
+      "text": "",
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 498,
+        "output_tokens": 19
+      },
+      "latency_ms": 640,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    },
+    {
+      "index": 2,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t0",
+              "name": "Read",
+              "input": {
+                "file_path": "login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t0",
+              "content": "def login(email, password):\n    # TODO: validate email\n    return authenticate(email, password)\n"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t1",
+              "name": "Bash",
+              "input": {
+                "command": "grep -n 'def login' login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t1",
+              "content": "1:def login(email, password):"
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "claude-3-x",
+      "tool_calls": [
+        {
+          "id": "t2",
+          "name": "Edit",
+          "input": {
+            "file_path": "login.py",
+            "old_string": "def login(email, password):\n    # TODO: validate email",
+            "new_string": "def login(email, password):\n    if '@' not in email:\n        raise ValueError('invalid email')"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "tool_use_id": "t2",
+          "content": "The file login.py has been updated.",
+          "is_error": false
+        }
+      ],
+      "text": "",
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 560,
+        "output_tokens": 71
+      },
+      "latency_ms": 1340,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    },
+    {
+      "index": 3,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t0",
+              "name": "Read",
+              "input": {
+                "file_path": "login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t0",
+              "content": "def login(email, password):\n    # TODO: validate email\n    return authenticate(email, password)\n"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t1",
+              "name": "Bash",
+              "input": {
+                "command": "grep -n 'def login' login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t1",
+              "content": "1:def login(email, password):"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t2",
+              "name": "Edit",
+              "input": {
+                "file_path": "login.py",
+                "old_string": "def login(email, password):\n    # TODO: validate email",
+                "new_string": "def login(email, password):\n    if '@' not in email:\n        raise ValueError('invalid email')"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t2",
+              "content": "The file login.py has been updated."
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "claude-3-x",
+      "tool_calls": [
+        {
+          "id": "t3",
+          "name": "Bash",
+          "input": {
+            "command": "pytest tests/test_login.py -q"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "tool_use_id": "t3",
+          "content": "1 passed in 0.04s",
+          "is_error": false
+        }
+      ],
+      "text": "",
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 612,
+        "output_tokens": 22
+      },
+      "latency_ms": 900,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    },
+    {
+      "index": 4,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t0",
+              "name": "Read",
+              "input": {
+                "file_path": "login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t0",
+              "content": "def login(email, password):\n    # TODO: validate email\n    return authenticate(email, password)\n"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t1",
+              "name": "Bash",
+              "input": {
+                "command": "grep -n 'def login' login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t1",
+              "content": "1:def login(email, password):"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t2",
+              "name": "Edit",
+              "input": {
+                "file_path": "login.py",
+                "old_string": "def login(email, password):\n    # TODO: validate email",
+                "new_string": "def login(email, password):\n    if '@' not in email:\n        raise ValueError('invalid email')"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t2",
+              "content": "The file login.py has been updated."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t3",
+              "name": "Bash",
+              "input": {
+                "command": "pytest tests/test_login.py -q"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t3",
+              "content": "1 passed in 0.04s"
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "claude-3-x",
+      "tool_calls": [],
+      "tool_results": [],
+      "text": "Added email validation to login() and confirmed the existing test suite still passes (1 passed).",
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 648,
+        "output_tokens": 26
+      },
+      "latency_ms": 710,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    }
+  ]
+}

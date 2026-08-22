@@ -1,0 +1,371 @@
+<title>agentdiff</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0a0b0e;
+    --bg-2:#0d0f13;
+    --panel:rgba(255,255,255,0.06);
+    --panel-2:rgba(255,255,255,0.035);
+    --edge:rgba(255,255,255,0.14);
+    --edge-bright:rgba(255,255,255,0.30);
+    --text:#f2f3f5;
+    --text-dim:#9ba1ac;
+    --text-faint:#666c78;
+    --a:#6ec6ff;
+    --a-soft:rgba(110,198,255,0.16);
+    --b:#c9a6ff;
+    --b-soft:rgba(201,166,255,0.16);
+    --equiv:#4fd1c5;
+    --diverge:#f5a623;
+    --diverge-soft:rgba(245,166,35,0.14);
+    --stop:#8a8f98;
+    --bad:#e8676b;
+    --bad-soft:rgba(232,103,107,0.14);
+    --radius-lg:22px;
+    --radius-md:14px;
+    --radius-sm:9px;
+    --ease-settle:cubic-bezier(.22,1,.36,1);
+    --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlon,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-ui);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* ambient depth glow -- visionOS-style soft light blobs behind the glass */
+  .ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .ambient div{position:absolute;border-radius:50%;filter:blur(120px);opacity:.16;}
+  .ambient .g1{width:640px;height:640px;top:-220px;left:-160px;background:var(--a);}
+  .ambient .g2{width:560px;height:560px;bottom:-200px;right:-140px;background:var(--b);}
+  .ambient .g3{width:420px;height:420px;top:38%;left:50%;transform:translateX(-50%);background:var(--diverge);opacity:.05;}
+
+  #app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 22px 80px;}
+
+  .glass{
+    background:linear-gradient(160deg,var(--panel),var(--panel-2));
+    -webkit-backdrop-filter:blur(26px) saturate(160%);
+    backdrop-filter:blur(26px) saturate(160%);
+    border:1px solid var(--edge);
+    border-radius:var(--radius-lg);
+    box-shadow:0 1px 0 rgba(255,255,255,.18) inset, 0 24px 48px -28px rgba(0,0,0,.65), 0 1px 2px rgba(0,0,0,.3);
+  }
+
+  @media (prefers-reduced-transparency: reduce){
+    .glass{background:#15171c;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:#2a2d34;}
+    .cell{background:#101216 !important;}
+    .connector-line{background:#3a3d44 !important;}
+  }
+
+  /* ---------------------------------------------------------------- header */
+  header.topbar{padding:24px 26px;margin-bottom:22px;}
+  .eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint);font-weight:600;}
+  .topbar h1{font-size:19px;margin:6px 0 14px;font-weight:600;letter-spacing:-.01em;color:var(--text);
+    max-width:60ch;line-height:1.4;}
+  .models-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:100px;
+    font-size:13px;font-weight:500;border:1px solid var(--edge);background:var(--panel-2);}
+  .chip .dot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .chip.a .dot{background:var(--a);box-shadow:0 0 8px var(--a);}
+  .chip.b .dot{background:var(--b);box-shadow:0 0 8px var(--b);}
+  .vs{color:var(--text-faint);font-size:12px;font-weight:600;letter-spacing:.05em;}
+
+  .hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+    padding-top:16px;border-top:1px solid var(--edge);}
+  .hero-stat .hero-number{font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1;
+    color:var(--diverge);font-variant-numeric:tabular-nums;}
+  .hero-stat .hero-number.none{color:var(--equiv);}
+  .hero-stat .hero-label{font-size:13px;color:var(--text-dim);margin-top:6px;max-width:34ch;}
+  #jump-btn{appearance:none;border:1px solid var(--edge-bright);background:var(--diverge-soft);color:var(--text);
+    font:inherit;font-size:13px;font-weight:600;padding:10px 16px;border-radius:100px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+  #jump-btn:hover{background:rgba(245,166,35,.24);}
+  #jump-btn:disabled{opacity:.4;cursor:default;}
+  #jump-btn:focus-visible{outline:2px solid var(--diverge);outline-offset:2px;}
+
+  .legend{margin-top:16px;font-size:12px;color:var(--text-faint);display:flex;gap:16px;flex-wrap:wrap;}
+  .legend span{white-space:nowrap;}
+  .legend b{color:var(--text-dim);font-weight:600;}
+
+  /* ---------------------------------------------------------------- rows */
+  #grid{display:flex;flex-direction:column;gap:14px;}
+  .turn-row{display:grid;grid-template-columns:1fr 64px 1fr;gap:0;align-items:stretch;border-radius:var(--radius-lg);}
+  .turn-row:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:var(--radius-lg);}
+  @media (max-width:760px){ .turn-row{grid-template-columns:1fr;} .connector{flex-direction:row !important;height:auto !important;padding:10px 0 !important;} .connector-line{display:none;} }
+
+  .cell{background:var(--panel-2);border:1px solid var(--edge);padding:16px 18px;position:relative;overflow:hidden;}
+  .cell-a{border-radius:var(--radius-lg) 4px 4px var(--radius-lg);border-right:none;}
+  .cell-b{border-radius:4px var(--radius-lg) var(--radius-lg) 4px;border-left:none;}
+  @media (max-width:760px){ .cell-a,.cell-b{border-radius:var(--radius-md);border:1px solid var(--edge);} }
+
+  .cell-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;}
+  .cell-idx{font-size:11px;color:var(--text-faint);font-weight:600;letter-spacing:.04em;}
+  .cell-stats{font-size:11px;color:var(--text-faint);font-family:var(--font-mono);white-space:nowrap;}
+
+  .tool-name{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:13px;
+    font-weight:600;color:var(--text);background:rgba(255,255,255,.06);padding:4px 10px;border-radius:8px;
+    border:1px solid var(--edge);margin-bottom:8px;}
+  .cell-a .tool-name{border-color:rgba(110,198,255,.35);}
+  .cell-b .tool-name{border-color:rgba(201,166,255,.35);}
+  .tool-block + .tool-block{margin-top:8px;}
+
+  details.args{margin-top:2px;}
+  details.args summary{cursor:pointer;font-size:11.5px;color:var(--text-faint);list-style:none;user-select:none;}
+  details.args summary::-webkit-details-marker{display:none;}
+  details.args summary:before{content:"▸ ";display:inline-block;transition:transform .18s var(--ease-settle);}
+  details.args[open] summary:before{content:"▾ ";}
+  details.args summary:focus-visible{outline:2px solid var(--text-dim);outline-offset:2px;border-radius:4px;}
+  details.args pre{font-family:var(--font-mono);font-size:11.5px;line-height:1.5;color:var(--text-dim);
+    background:rgba(0,0,0,.25);border-radius:8px;padding:10px 12px;margin:8px 0 0;overflow-x:auto;
+    white-space:pre-wrap;word-break:break-word;}
+
+  .not-executed{font-size:11px;color:var(--text-faint);font-style:italic;margin-top:6px;}
+  .text-body{font-size:13.5px;line-height:1.6;color:var(--text-dim);}
+  .empty-cell{display:flex;align-items:center;justify-content:center;min-height:64px;border:1px dashed var(--edge);
+    border-radius:var(--radius-md);color:var(--text-faint);font-size:12.5px;background:transparent;}
+  .malformed-block{border:1px solid rgba(232,103,107,.4);background:var(--bad-soft);border-radius:10px;
+    padding:10px 12px;font-size:12.5px;color:#f5b7b9;}
+  .malformed-block b{color:var(--bad);}
+
+  .cf-ribbon{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:#0a0b0e;background:var(--diverge);padding:3px 9px;border-radius:6px;
+    margin-bottom:10px;}
+  .cell-b.counterfactual{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 10px,
+    rgba(255,255,255,.0) 10px 20px),var(--panel-2);}
+  .cell-b.counterfactual .tool-name,.cell-b.counterfactual .text-body{opacity:.72;filter:saturate(.75);}
+
+  /* ------------------------------------------------------------- connector */
+  .connector{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
+    gap:6px;padding:4px 0;}
+  .connector-line{position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);
+    background:var(--edge);z-index:0;}
+  .verdict-badge{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;font-family:var(--font-mono);font-size:15px;font-weight:600;
+    border:1px solid var(--edge);background:var(--bg-2);flex:none;}
+  .verdict-label{position:relative;z-index:1;font-size:9.5px;color:var(--text-faint);text-transform:uppercase;
+    letter-spacing:.06em;text-align:center;max-width:60px;}
+
+  .turn-row[data-verdict="identical"] .verdict-badge{color:var(--a);border-color:rgba(110,198,255,.4);}
+  .turn-row[data-verdict="equivalent"] .verdict-badge{color:var(--equiv);border-color:rgba(79,209,197,.4);}
+  .turn-row[data-verdict="divergent"] .verdict-badge{color:var(--diverge);border-color:var(--diverge);background:var(--diverge-soft);}
+  .turn-row[data-verdict="stopped"] .verdict-badge{color:var(--stop);border-style:dashed;}
+  .turn-row[data-verdict="unknown"] .verdict-badge{color:var(--stop);border-style:dashed;}
+  .turn-row[data-verdict="malformed"] .verdict-badge{color:var(--bad);border-color:var(--bad);background:var(--bad-soft);}
+
+  /* the fissure: the signature moment. a crack rendered across the FULL row width */
+  .turn-row.fissure{position:relative;padding-top:30px;}
+  .turn-row.fissure:before{
+    content:"";position:absolute;top:8px;left:-4%;right:-4%;height:34px;pointer-events:none;z-index:2;
+    background:
+      linear-gradient(90deg, transparent 0%, var(--diverge) 8%, var(--diverge) 92%, transparent 100%);
+    clip-path:polygon(0 48%,6% 40%,11% 55%,17% 38%,24% 58%,31% 42%,39% 60%,47% 40%,54% 56%,62% 44%,
+      70% 58%,78% 40%,86% 56%,93% 42%,100% 50%,100% 54%,93% 46%,86% 60%,78% 44%,70% 62%,62% 48%,
+      54% 60%,47% 44%,39% 64%,31% 46%,24% 62%,17% 42%,11% 59%,6% 44%,0 52%);
+    opacity:.85;
+    filter:drop-shadow(0 0 6px var(--diverge)) drop-shadow(0 0 14px rgba(245,166,35,.5));
+  }
+  .turn-row.fissure .connector-line{background:var(--diverge);box-shadow:0 0 10px var(--diverge);}
+  .fissure-label{position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:3;font-size:10px;
+    font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0a0b0e;background:var(--diverge);
+    padding:3px 10px;border-radius:100px;white-space:nowrap;box-shadow:0 0 12px rgba(245,166,35,.6);}
+
+  @media (prefers-reduced-motion: no-preference){
+    .turn-row{transition:transform .5s var(--ease-settle),box-shadow .5s var(--ease-settle);}
+    .turn-row:hover{transform:translateY(-2px);}
+    details.args[open] pre{animation:reveal .35s var(--ease-settle);}
+    @keyframes reveal{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+    .turn-row.fissure:before{animation:pulse 2.6s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{opacity:.85;}50%{opacity:1;}}
+    #jump-btn{transition:background .25s var(--ease-settle),transform .3s var(--ease-settle);}
+    #jump-btn:active{transform:scale(.96);}
+  }
+
+  /* ---------------------------------------------------------------- footer */
+  footer.summary{margin-top:30px;padding:22px 26px;}
+  .summary h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);
+    margin:0 0 16px;font-weight:600;}
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-bottom:18px;}
+  .stat{}
+  .stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .stat .l{font-size:11.5px;color:var(--text-faint);margin-top:3px;}
+  .disclaimer{font-size:12.5px;line-height:1.65;color:var(--text-dim);border-top:1px solid var(--edge);
+    padding-top:16px;max-width:78ch;}
+  .disclaimer b{color:var(--text);}
+
+  .loading,.error-state{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:60vh;text-align:center;gap:10px;color:var(--text-dim);}
+  .error-state code{font-family:var(--font-mono);background:rgba(255,255,255,.07);padding:2px 7px;
+    border-radius:6px;color:var(--text);}
+
+  a{color:var(--a);}
+  ::selection{background:var(--a-soft);}
+</style>
+
+<div class="ambient" aria-hidden="true"><div class="g1"></div><div class="g2"></div><div class="g3"></div></div>
+<div id="app">
+  <div class="loading" id="loading">Loading trace…</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  function esc(s){
+    return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function fmtNum(n){ return (n ?? 0).toLocaleString(); }
+  function fmtMs(ms){ if (ms == null) return "—"; return ms < 1000 ? Math.round(ms)+"ms" : (ms/1000).toFixed(1)+"s"; }
+  function guessTitle(diff){
+    var t0a = diff.turns && diff.turns[0] && diff.turns[0].a;
+    var msgs = t0a && t0a.messages;
+    if (Array.isArray(msgs)) {
+      for (var m of msgs) {
+        if (m.role === "user" && typeof m.content === "string") return m.content;
+      }
+    }
+    return (diff.turns ? diff.turns.length : 0) + "-turn trace";
+  }
+  var VERDICT_GLYPH = {identical:"=", equivalent:"≈", divergent:"≠", stopped:"⊘", unknown:"?", malformed:"⚠︎"};
+  var VERDICT_WORD = {identical:"identical", equivalent:"equivalent", divergent:"divergent", stopped:"stopped", unknown:"unknown", malformed:"malformed"};
+
+  function renderToolCalls(turn, side){
+    if (!turn || !turn.tool_calls || !turn.tool_calls.length) return "";
+    return turn.tool_calls.map(function(tc){
+      var argsJson = JSON.stringify(tc.input ?? {}, null, 2);
+      var notExec = side === "b" ? '<div class="not-executed">not executed — lockstep never runs B’s tool calls</div>' : "";
+      return '<div class="tool-block">'
+        + '<div class="tool-name">' + esc(tc.name || "?") + '</div>'
+        + '<details class="args"><summary>arguments</summary><pre>' + esc(argsJson) + '</pre></details>'
+        + notExec
+        + '</div>';
+    }).join("");
+  }
+
+  function renderCell(turn, side, counterfactual){
+    if (!turn) {
+      return '<div class="cell cell-' + side + '"><div class="empty-cell">no turn — this trace ended here</div></div>';
+    }
+    var head = '<div class="cell-head"><span class="cell-idx">' + (side === 'a' ? 'A' : 'B') + ' · turn ' + turn.index + '</span>'
+      + '<span class="cell-stats">' + fmtMs(turn.latency_ms) + ' · ' + fmtNum((turn.usage && turn.usage.output_tokens) || 0) + ' tok</span></div>';
+    var ribbon = counterfactual ? '<div class="cf-ribbon">counterfactual</div>' : "";
+    var body;
+    if (turn.malformed) {
+      body = '<div class="malformed-block"><b>malformed:</b> ' + esc(turn.malformed_reason || "unparseable output")
+        + (turn.text ? '<pre style="margin-top:6px;white-space:pre-wrap;">' + esc(turn.text) + '</pre>' : '') + '</div>';
+    } else if (turn.tool_calls && turn.tool_calls.length) {
+      body = renderToolCalls(turn, side);
+    } else if (turn.text) {
+      body = '<div class="text-body">' + esc(turn.text) + '</div>';
+    } else {
+      body = '<div class="text-body" style="color:var(--text-faint);font-style:italic;">(empty response)</div>';
+    }
+    return '<div class="cell cell-' + side + (counterfactual ? ' counterfactual' : '') + '">' + head + ribbon + body + '</div>';
+  }
+
+  function render(payload){
+    var diff = payload.diff, metrics = payload.metrics;
+    var app = document.getElementById("app");
+    var modelA = (diff.trace_a_meta && (diff.trace_a_meta.model || diff.trace_a_meta.replayed_model)) || "model A";
+    var modelB = (diff.trace_b_meta && (diff.trace_b_meta.model || diff.trace_b_meta.replayed_model)) || "model B";
+    var fd = diff.first_divergence_index;
+    var cfStart = (fd === null || fd === undefined) ? Infinity : fd + 1;
+
+    var html = '';
+    html += '<header class="topbar glass">';
+    html += '  <div class="eyebrow">agentdiff · lockstep replay</div>';
+    html += '  <h1>' + esc(guessTitle(diff)) + '</h1>';
+    html += '  <div class="models-row">';
+    html += '    <span class="chip a"><span class="dot"></span>A · ' + esc(modelA) + '</span>';
+    html += '    <span class="vs">vs</span>';
+    html += '    <span class="chip b"><span class="dot"></span>B · ' + esc(modelB) + '</span>';
+    html += '  </div>';
+    html += '  <div class="hero-row">';
+    html += '    <div class="hero-stat">';
+    if (fd === null || fd === undefined) {
+      html += '      <div class="hero-number none">0</div>';
+      html += '      <div class="hero-label">no divergence found across ' + diff.turns.length + ' compared turn(s)</div>';
+    } else {
+      html += '      <div class="hero-number">' + fd + '</div>';
+      html += '      <div class="hero-label">first divergence — turn ' + fd + ' of ' + (diff.turns.length - 1) + '. Everything below is agreement; everything from turn ' + cfStart + ' on is counterfactual for B.</div>';
+    }
+    html += '    </div>';
+    html += '    <button id="jump-btn"' + (fd == null ? ' disabled' : '') + '>Jump to divergence ↓</button>';
+    html += '  </div>';
+    html += '  <div class="legend"><span><b>=</b> identical</span><span><b>≈</b> equivalent</span><span><b>≠</b> divergent</span><span><b>⊘</b> stopped</span><span><b>?</b> unknown</span><span><b>⚠︎</b> malformed</span><span style="margin-left:auto;">↑↓ move between turns</span></div>';
+    html += '</header>';
+
+    html += '<main id="grid" role="list">';
+    diff.turns.forEach(function(t){
+      var isFissure = (t.index === fd);
+      var cf = t.index >= cfStart;
+      html += '<section class="turn-row' + (isFissure ? ' fissure' : '') + '" role="listitem" tabindex="0" data-verdict="' + t.verdict + '" data-index="' + t.index + '" aria-label="Turn ' + t.index + ': ' + VERDICT_WORD[t.verdict] + '. ' + esc(t.reason) + '">';
+      if (isFissure) html += '<div class="fissure-label">divergence · turn ' + t.index + '</div>';
+      html += renderCell(t.a, "a", false);
+      html += '  <div class="connector"><div class="connector-line"></div><div class="verdict-badge" title="' + esc(t.reason) + '">' + VERDICT_GLYPH[t.verdict] + '</div><div class="verdict-label">' + VERDICT_WORD[t.verdict] + '</div></div>';
+      html += renderCell(t.b, "b", cf);
+      html += '</section>';
+    });
+    html += '</main>';
+
+    var m = metrics;
+    html += '<footer class="summary glass">';
+    html += '  <h2>Replay summary</h2>';
+    html += '  <div class="summary-grid">';
+    html += statBlock((m.divergence_rate == null ? "—" : Math.round(m.divergence_rate*100) + "%"), "divergence rate");
+    html += statBlock(m.model_a.tool_call_validity_rate == null ? "—" : Math.round(m.model_a.tool_call_validity_rate*100) + "%", "A tool-call validity");
+    html += statBlock(m.model_b.tool_call_validity_rate == null ? "—" : Math.round(m.model_b.tool_call_validity_rate*100) + "%", "B tool-call validity");
+    html += statBlock(fmtNum(m.replay_cost.tokens_total) + " tok", "replay cost (B, this run)");
+    html += statBlock("$" + m.replay_cost.usd.toFixed(2), "replay cost (USD)");
+    html += '  </div>';
+    html += '  <div class="disclaimer"><b>What this is not:</b> ' + esc(m.disclaimer) + ' ' + esc(m.replay_cost.note) + '</div>';
+    html += '</footer>';
+
+    app.innerHTML = html;
+
+    var jumpBtn = document.getElementById("jump-btn");
+    if (jumpBtn && fd != null) {
+      jumpBtn.addEventListener("click", function(){ focusRow(fd); });
+    }
+    document.getElementById("grid").addEventListener("keydown", function(e){
+      var rows = Array.prototype.slice.call(document.querySelectorAll(".turn-row"));
+      var cur = document.activeElement.closest && document.activeElement.closest(".turn-row");
+      var i = rows.indexOf(cur);
+      if (e.key === "ArrowDown") { e.preventDefault(); focusRow(Math.min(rows.length - 1, (i < 0 ? 0 : i + 1))); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); focusRow(Math.max(0, (i < 0 ? 0 : i - 1))); }
+      else if (e.key === "Home") { e.preventDefault(); focusRow(0); }
+      else if (e.key === "End") { e.preventDefault(); focusRow(rows.length - 1); }
+    });
+    function focusRow(idx){
+      var row = document.querySelector('.turn-row[data-index="' + idx + '"]');
+      if (row) { row.scrollIntoView({block:"center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); row.focus(); }
+    }
+  }
+
+  function statBlock(value, label){
+    return '<div class="stat"><div class="v">' + value + '</div><div class="l">' + esc(label) + '</div></div>';
+  }
+
+  fetch("/api/data").then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(payload){
+    render(payload);
+  }).catch(function(err){
+    document.getElementById("app").innerHTML =
+      '<div class="error-state">'
+      + '<div style="font-size:15px;color:var(--text);">No data loaded.</div>'
+      + '<div style="font-size:13px;max-width:44ch;">Run <code>python3 cli.py serve --diff diff.json</code> from the agentdiff directory, then reload this page.</div>'
+      + '<div style="font-size:11.5px;color:var(--text-faint);">(' + esc(err.message) + ')</div>'
+      + '</div>';
+  });
+})();
+</script>

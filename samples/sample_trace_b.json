@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "source": "replay",
+    "created_at": "2026-08-22T05:40:01.762352+00:00",
+    "replayed_model": "ollama/gemma4:e4b-mlx",
+    "source_trace_model": "claude-3-x"
+  },
+  "turns": [
+    {
+      "index": 0,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "ollama/gemma4:e4b-mlx",
+      "tool_calls": [
+        {
+          "id": "t0",
+          "name": "Read",
+          "input": {
+            "file_path": "login.py"
+          }
+        }
+      ],
+      "tool_results": [],
+      "text": "",
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 399,
+        "output_tokens": 21
+      },
+      "latency_ms": 2100,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    },
+    {
+      "index": 1,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t0",
+              "name": "Read",
+              "input": {
+                "file_path": "login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t0",
+              "content": "def login(email, password):\n    # TODO: validate email\n    return authenticate(email, password)\n"
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "ollama/gemma4:e4b-mlx",
+      "tool_calls": [
+        {
+          "id": "t1",
+          "name": "Bash",
+          "input": {
+            "command": "grep -n 'def login' login.py"
+          }
+        }
+      ],
+      "tool_results": [],
+      "text": "",
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 481,
+        "output_tokens": 18
+      },
+      "latency_ms": 1850,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    },
+    {
+      "index": 2,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add email validation to the login form in login.py, then run the tests."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t0",
+              "name": "Read",
+              "input": {
+                "file_path": "login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t0",
+              "content": "def login(email, password):\n    # TODO: validate email\n    return authenticate(email, password)\n"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "t1",
+              "name": "Bash",
+              "input": {
+                "command": "grep -n 'def login' login.py"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "t1",
+              "content": "1:def login(email, password):"
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "Read",
+          "description": "Read a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path"
+            ]
+          }
+        },
+        {
+          "name": "Bash",
+          "description": "Run a shell command",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "Edit",
+          "description": "Edit a file in place",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "old_string": {
+                "type": "string"
+              },
+              "new_string": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "old_string",
+              "new_string"
+            ]
+          }
+        },
+        {
+          "name": "Write",
+          "description": "Overwrite a file",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file_path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "content"
+            ]
+          }
+        }
+      ],
+      "model_choice": "ollama/gemma4:e4b-mlx",
+      "tool_calls": [
+        {
+          "id": "t2",
+          "name": "Write",
+          "input": {
+            "file_path": "login.py",
+            "content": "def login(email, password):\n    assert '@' in email and '.' in email.split('@')[-1]\n    return authenticate(email, password)\n"
+          }
+        }
+      ],
+      "tool_results": [],
+      "text": "",
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 520,
+        "output_tokens": 94
+      },
+      "latency_ms": 3400,
+      "malformed": false,
+      "malformed_reason": null,
+      "raw": null
+    }
+  ]
+}
